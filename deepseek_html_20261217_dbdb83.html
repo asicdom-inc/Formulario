@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASICDOM · Acceso a los 8 portales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: linear-gradient(135deg, #eef4fb 0%, #dfeaf5 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      color: #0a2a44;
+    }
+
+    .access-panel {
+      max-width: 980px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 2rem;
+      box-shadow: 0 30px 60px -20px rgba(10, 42, 68, 0.28);
+      padding: 2.2rem 2.2rem 2rem;
+    }
+
+    /* Encabezado compacto */
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      padding-bottom: 1.2rem;
+      border-bottom: 2px solid #e6eef7;
+      margin-bottom: 1.6rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.7rem; }
+    .brand-icon {
+      width: 44px; height: 44px;
+      background: #0a2a44; color: #fff;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.5rem;
+    }
+    .brand h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand span { display: block; font-size: 0.7rem; font-weight: 600; color: #5a7189; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .hub-tag {
+      background: #e8f1fa; color: #0a2a44;
+      padding: 0.45rem 1rem; border-radius: 40px;
+      font-size: 0.75rem; font-weight: 600;
+      display: flex; align-items: center; gap: 0.45rem;
+      border: 1px solid #cfe0f0;
+    }
+    .hub-tag i { color: #1f6390; }
+
+    /* Título */
+    .form-title {
+      text-align: center;
+      margin-bottom: 1.4rem;
+    }
+    .form-title h2 {
+      font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em;
+      color: #0a2a44; margin-bottom: 0.25rem;
+    }
+    .form-title p { font-size: 0.85rem; color: #5a7189; }
+
+    /* ====== 8 OPCIONES ====== */
+    .portales-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.8rem;
+      margin-bottom: 1.6rem;
+    }
+
+    .portal-option {
+      background: #f7fafd;
+      border: 2px solid #dde8f3;
+      border-radius: 18px;
+      padding: 0.9rem 0.8rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .portal-option:hover {
+      border-color: #7aa3c7;
+      background: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 18px -12px rgba(10, 42, 68, 0.35);
+    }
+    .portal-option.selected {
+      border-color: #0a2a44;
+      background: #ffffff;
+      box-shadow: 0 0 0 2px #0a2a44, 0 12px 20px -12px rgba(10, 42, 68, 0.4);
+    }
+    .portal-option.selected::after {
+      content: '\f00c';
+      font-family: 'Font Awesome 6 Free';
+      font-weight: 900;
+      position: absolute;
+      top: 8px; right: 10px;
+      font-size: 0.7rem;
+      color: #0a2a44;
+      background: #d9e8f7;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .portal-code {
+      font-size: 0.68rem; font-weight: 800;
+      color: #1f6390;
+      background: #e2ecf9;
+      padding: 0.18rem 0.6rem;
+      border-radius: 40px;
+      letter-spacing: 0.4px;
+      align-self: flex-start;
+    }
+    .portal-option.selected .portal-code {
+      background: #0a2a44; color: #fff;
+    }
+    .portal-name {
+      font-size: 0.82rem; font-weight: 700;
+      color: #0a2a44; line-height: 1.25;
+    }
+
+    /* ====== FORMULARIO ====== */
+    .auth-form {
+      background: #f7fafd;
+      border: 1px solid #e2ecf5;
+      border-radius: 22px;
+      padding: 1.6rem 1.8rem 1.4rem;
+    }
+    .form-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-bottom: 1.3rem;
+    }
+    .form-top h3 {
+      font-size: 1.15rem; font-weight: 700;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .selected-badge {
+      background: #0a2a44; color: #fff;
+      padding: 0.35rem 0.95rem; border-radius: 40px;
+      font-size: 0.72rem; font-weight: 600;
+      letter-spacing: 0.3px;
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .field { display: flex; flex-direction: column; gap: 0.35rem; }
+    .field label {
+      font-size: 0.7rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.4px;
+      color: #1f3b5c;
+    }
+    .field input {
+      padding: 0.8rem 1rem;
+      border: 1.5px solid #d0dfec;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-family: 'Inter', sans-serif;
+      background: #fff;
+      transition: 0.15s;
+    }
+    .field input:focus {
+      outline: none;
+      border-color: #0a2a44;
+      box-shadow: 0 0 0 3px rgba(10, 42, 68, 0.1);
+    }
+    .field input::placeholder { color: #a8bbd0; }
+
+    .extra-fields { transition: opacity 0.2s; }
+
+    .form-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1.4rem;
+    }
+    .btn {
+      padding: 0.8rem 1.8rem;
+      border-radius: 40px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      transition: 0.15s;
+    }
+    .btn-primary {
+      background: #0a2a44; color: #fff;
+      box-shadow: 0 8px 16px -6px rgba(10, 42, 68, 0.35);
+    }
+    .btn-primary:hover { background: #143f66; transform: scale(1.01); }
+
+    .toggle-link {
+      font-size: 0.82rem; font-weight: 600;
+      color: #1f6390; cursor: pointer;
+      border-bottom: 1px dashed #9bbbd8;
+    }
+    .toggle-link:hover { color: #0a2a44; border-bottom-color: #0a2a44; }
+
+    .msg {
+      display: none;
+      align-items: center; gap: 0.5rem;
+      font-size: 0.8rem; font-weight: 500;
+      padding: 0.65rem 1rem;
+      border-radius: 40px;
+      margin-top: 1rem;
+    }
+    .msg.error { display: flex; background: #ffe9e9; color: #b33a3a; border-left: 4px solid #b33a3a; }
+    .msg.success { display: flex; background: #e3f5e9; color: #1e6b3b; border-left: 4px solid #1e6b3b; }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 1.2rem;
+      font-size: 0.7rem;
+      color: #7a8fa8;
+      display: flex; justify-content: center; gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .footer-note i { color: #1f6390; }
+    .footer-note a { color: #1f6390; text-decoration: none; font-weight: 600; }
+
+    /* Responsive */
+    @media (max-width: 820px) {
+      .portales-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .access-panel { padding: 1.4rem; }
+      .portales-grid { grid-template-columns: 1fr; }
+      .field-row { grid-template-columns: 1fr; }
+      .form-actions { flex-direction: column; align-items: stretch; }
+      .btn { justify-content: center; }
+      .form-top { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="access-panel">
+
+    <!-- Header -->
+    <div class="panel-header">
+      <div class="brand">
+        <div class="brand-icon">A</div>
+        <div>
+          <h1>ASICDOM</h1>
+          <span>Acceso institucional</span>
+        </div>
+      </div>
+      <div class="hub-tag">
+        <i class="fas fa-cloud-upload-alt"></i> Hub: <strong>asicdom backoffice</strong>
+      </div>
+    </div>
+
+    <!-- Título -->
+    <div class="form-title">
+      <h2>Selecciona tu portal</h2>
+      <p>Elige una de las 8 áreas y completa el formulario de registro o inicio de sesión.</p>
+    </div>
+
+    <!-- ====== 8 OPCIONES ====== -->
+    <div class="portales-grid" id="portalesGrid">
+      <div class="portal-option" data-code="ASIC-01" data-name="Profesionales y Consultores">
+        <span class="portal-code">ASIC-01</span>
+        <span class="portal-name">Profesionales y Consultores</span>
+      </div>
+      <div class="portal-option" data-code="ASIC-02" data-name="Instrumental Gubernamental">
+        <span class="portal-code">ASIC-02</span>
+        <span class="portal-name">Instrumental Gubernamental</span>
+      </div>
+      <div class="portal-option" data-code="ASIC-03" data-name="ONG y Fundaciones">
+        <span class="portal-code">ASIC-03</span>
+        <span class="portal-name">ONG y Fundaciones</span>
+      </div>
+      <div class="portal-option" data-code="ASIC-04" data-name="Empresas Consultoras">
+        <span class="portal-code">ASIC-04</span>
+        <span class="portal-name">Empresas Consultoras</span>
+      </div>
+      <div class="portal-option" data-code="ASIC-05" data-name="Asociaciones y Colegios Profesionales">
+        <span class="portal-code">ASIC-05</span>
+        <span class="portal-name">Asociaciones y Colegios Profesionales</span>
+      </div>
+      <div class="portal-option" data-code="ASIC-06" data-name="Organismos Internacionales y de Cooperación">
+        <span class="portal-code">ASIC-06</span>
+        <span class="portal-name">Organismos Internacionales y de Cooperación</span>
+      </div>
+      <div class="portal-option" data-code="ASIC-07" data-name="Institucional ASICDOM">
+        <span class="portal-code">ASIC-07</span>
+        <span class="portal-name">Institucional ASICDOM</span>
+      </div>
+      <div class="portal-option" data-code="ASIC-08" data-name="Comités y Comisiones">
+        <span class="portal-code">ASIC-08</span>
+        <span class="portal-name">Comités y Comisiones</span>
+      </div>
+    </div>
+
+    <!-- ====== FORMULARIO ====== -->
+    <div class="auth-form">
+      <div class="form-top">
+        <h3><i class="fas fa-user-circle"></i> <span id="formTitle">Regístrate</span></h3>
+        <span class="selected-badge" id="selectedBadge">
+          <i class="fas fa-check-circle"></i> <span id="badgeText">ASIC-01 · Profesionales y Consultores</span>
+        </span>
+      </div>
+
+      <form id="accessForm" novalidate>
+        <div class="field-row">
+          <div class="field">
+            <label for="email">Correo electrónico</label>
+            <input type="email" id="email" name="email" placeholder="nombre@dominio.com" required>
+          </div>
+          <div class="field">
+            <label for="password">Contraseña</label>
+            <input type="password" id="password" name="password" placeholder="••••••••" required>
+          </div>
+        </div>
+
+        <div class="extra-fields" id="extraFields">
+          <div class="field-row">
+            <div class="field">
+              <label for="fullname">Nombre completo</label>
+              <input type="text" id="fullname" name="fullname" placeholder="Ej. Ana María Pérez">
+            </div>
+            <div class="field">
+              <label for="institution">Institución / Organización</label>
+              <input type="text" id="institution" name="institution" placeholder="Opcional">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="submitBtn">
+            <i class="fas fa-arrow-right-to-bracket"></i> <span id="submitText">Registrarse</span>
+          </button>
+          <span class="toggle-link" id="toggleMode">¿Ya tienes cuenta? Inicia sesión</span>
+        </div>
+
+        <div id="messageBox" class="msg"></div>
+      </form>
+    </div>
+
+    <div class="footer-note">
+      <i class="fas fa-shield-alt"></i> Datos enviados a <strong>asicdom backoffice</strong>
+      <span>·</span>
+      <i class="fas fa-globe"></i> <a href="https://asicdom.vercel.app" target="_blank">asicdom.vercel.app</a>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const options = document.querySelectorAll('.portal-option');
+      const badgeText = document.getElementById('badgeText');
+      const formTitle = document.getElementById('formTitle');
+      const submitText = document.getElementById('submitText');
+      const toggleMode = document.getElementById('toggleMode');
+      const extraFields = document.getElementById('extraFields');
+      const form = document.getElementById('accessForm');
+      const msgBox = document.getElementById('messageBox');
+
+      let selectedCode = 'ASIC-01';
+      let selectedName = 'Profesionales y Consultores';
+      let isLogin = false;
+
+      function selectPortal(code, name) {
+        selectedCode = code;
+        selectedName = name;
+        badgeText.textContent = `${code} · ${name}`;
+        options.forEach(opt => {
+          opt.classList.toggle('selected', opt.dataset.code === code);
+        });
+      }
+
+      // Selección por defecto
+      selectPortal('ASIC-01', 'Profesionales y Consultores');
+
+      options.forEach(opt => {
+        opt.addEventListener('click', () => {
+          selectPortal(opt.dataset.code, opt.dataset.name);
+        });
+      });
+
+      function setMode(login) {
+        isLogin = login;
+        if (login) {
+          formTitle.textContent = 'Iniciar sesión';
+          submitText.textContent = 'Iniciar sesión';
+          toggleMode.textContent = '¿No tienes cuenta? Regístrate';
+          extraFields.style.display = 'none';
+        } else {
+          formTitle.textContent = 'Regístrate';
+          submitText.textContent = 'Registrarse';
+          toggleMode.textContent = '¿Ya tienes cuenta? Inicia sesión';
+          extraFields.style.display = 'block';
+        }
+        hideMsg();
+      }
+
+      toggleMode.addEventListener('click', (e) => {
+        e.preventDefault();
+        setMode(!isLogin);
+      });
+
+      function showMsg(text, type) {
+        msgBox.className = `msg ${type}`;
+        msgBox.innerHTML = type === 'error'
+          ? `<i class="fas fa-exclamation-circle"></i> ${text}`
+          : `<i class="fas fa-check-circle"></i> ${text}`;
+      }
+      function hideMsg() { msgBox.className = 'msg'; msgBox.innerHTML = ''; }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        hideMsg();
+
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value.trim();
+        const fullname = document.getElementById('fullname').value.trim();
+        const institution = document.getElementById('institution').value.trim();
+
+        if (!email || !password) {
+          showMsg('Correo y contraseña son obligatorios.', 'error');
+          return;
+        }
+        if (!isLogin && !fullname) {
+          showMsg('Ingresa tu nombre completo para registrarte.', 'error');
+          return;
+        }
+
+        // Payload hacia el hub "asicdom backoffice"
+        const payload = {
+          hub: 'asicdom-backoffice',
+          portal: selectedCode,
+          portalName: selectedName,
+          mode: isLogin ? 'login' : 'register',
+          email,
+          password,
+          ...(isLogin ? {} : { fullname, institution }),
+          timestamp: new Date().toISOString(),
+          source: 'asicdom-acceso.vercel.app'
+        };
+
+        console.log('📤 Enviando a asicdom backoffice:', payload);
+
+        // Simulación de envío exitoso
+        showMsg(`${isLogin ? 'Inicio de sesión' : 'Registro'} exitoso en ${selectedCode}. Redirigiendo al portal...`, 'success');
+
+        // Simular redirección al portal elegido
+        setTimeout(() => {
+          // window.location.href = `https://asicdom.vercel.app/portal/${selectedCode}`;
+        }, 1500);
+      });
+
+      setMode(false);
+    })();
+  </script>
+</body>
+</html>
